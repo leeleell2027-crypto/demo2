@@ -127,24 +127,27 @@ public class TradeHistoryService {
         double high = candle.get("high_price") != null ? ((Number) candle.get("high_price")).doubleValue() : 0;
         double low = candle.get("low_price") != null ? ((Number) candle.get("low_price")).doubleValue() : 0;
         double tradePrice = candle.get("trade_price") != null ? ((Number) candle.get("trade_price")).doubleValue() : 0;
-        if (high > 0 && low > 0) return Math.round((high + low) / 2.0);
-        if (tradePrice > 0) return Math.round(tradePrice);
+        if (high > 0 && low > 0)
+            return Math.round((high + low) / 2.0);
+        if (tradePrice > 0)
+            return Math.round(tradePrice);
         return 0;
     }
 
     // 특정 날짜 1개만 동기화 (사용자가 직접 날짜 입력 시)
     public void syncCoinPriceForDate(String coin, String targetDate) {
-        if (coin == null || coin.trim().isEmpty()) coin = "BTC";
+        if (coin == null || coin.trim().isEmpty())
+            coin = "BTC";
         String upperCoin = coin.toUpperCase().trim();
         String market = "KRW-" + upperCoin;
 
         org.springframework.web.client.RestTemplate restTemplate = new org.springframework.web.client.RestTemplate();
         try {
             java.net.URI uri = buildUpbitCandleUrl(market, targetDate);
-            org.springframework.core.ParameterizedTypeReference<List<Map<String, Object>>> typeRef =
-                    new org.springframework.core.ParameterizedTypeReference<>() {};
-            org.springframework.http.ResponseEntity<List<Map<String, Object>>> response =
-                    restTemplate.exchange(uri, org.springframework.http.HttpMethod.GET, null, typeRef);
+            org.springframework.core.ParameterizedTypeReference<List<Map<String, Object>>> typeRef = new org.springframework.core.ParameterizedTypeReference<>() {
+            };
+            org.springframework.http.ResponseEntity<List<Map<String, Object>>> response = restTemplate.exchange(uri,
+                    org.springframework.http.HttpMethod.GET, null, typeRef);
             List<Map<String, Object>> candles = response.getBody();
 
             if (candles != null && !candles.isEmpty()) {
@@ -154,7 +157,8 @@ public class TradeHistoryService {
 
                 // 날짜 일치 여부 관계없이 targetDate에 가격 저장 (오늘 등 장중 케이스 포함)
                 if (!targetDate.equals(candleDate)) {
-                    System.out.println("Date mismatch: requested=" + targetDate + ", returned=" + candleDate + ", saving price to targetDate");
+                    System.out.println("Date mismatch: requested=" + targetDate + ", returned=" + candleDate
+                            + ", saving price to targetDate");
                 }
                 tradeHistoryMapper.upsertBtcPrice(upperCoin, targetDate, String.valueOf(finalPrice));
             } else {
@@ -167,15 +171,21 @@ public class TradeHistoryService {
         }
     }
 
-    public void syncAllCoinPricesFromUpbit() {
+    public void syncAllCoinPricesForDate(String targetDate) {
         for (String c : SUPPORTED_COINS) {
             try {
-                syncSingleCoinPrices(c);
-                Thread.sleep(200);
+                syncCoinPriceForDate(c, targetDate);
+                Thread.sleep(110);
             } catch (Exception e) {
                 e.printStackTrace();
             }
         }
+    }
+
+    public void syncAllCoinPricesFromUpbit() {
+        // 날짜 미지정 시 과거 전체 날짜를 무작정 돌지 않고 오늘 날짜만 동기화
+        String today = java.time.LocalDate.now().toString();
+        syncAllCoinPricesForDate(today);
     }
 
     private void syncSingleCoinPrices(String coin) {
@@ -191,10 +201,10 @@ public class TradeHistoryService {
         for (String targetDate : targetDates) {
             try {
                 java.net.URI uri = buildUpbitCandleUrl(market, targetDate);
-                org.springframework.core.ParameterizedTypeReference<List<Map<String, Object>>> typeRef =
-                        new org.springframework.core.ParameterizedTypeReference<>() {};
-                org.springframework.http.ResponseEntity<List<Map<String, Object>>> response =
-                        restTemplate.exchange(uri, org.springframework.http.HttpMethod.GET, null, typeRef);
+                org.springframework.core.ParameterizedTypeReference<List<Map<String, Object>>> typeRef = new org.springframework.core.ParameterizedTypeReference<>() {
+                };
+                org.springframework.http.ResponseEntity<List<Map<String, Object>>> response = restTemplate.exchange(uri,
+                        org.springframework.http.HttpMethod.GET, null, typeRef);
                 List<Map<String, Object>> candles = response.getBody();
 
                 if (candles != null && !candles.isEmpty()) {
@@ -205,10 +215,12 @@ public class TradeHistoryService {
                 }
                 Thread.sleep(110); // Respect Upbit API rate limit
             } catch (Exception ex) {
-                System.err.println("Error fetching candle for " + market + " at " + targetDate + ": " + ex.getMessage());
+                System.err
+                        .println("Error fetching candle for " + market + " at " + targetDate + ": " + ex.getMessage());
                 try {
                     tradeHistoryMapper.upsertBtcPrice(coin, targetDate, "0");
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) {
+                }
             }
         }
     }

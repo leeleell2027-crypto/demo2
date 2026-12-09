@@ -70,7 +70,11 @@ public class TradeHistoryController {
     }
 
     @PostMapping("/btc-market/sync-all")
-    public ResponseEntity<?> syncAllCoinPricesFromUpbit() {
+    public ResponseEntity<?> syncAllCoinPricesFromUpbit(@RequestParam(required = false) String date) {
+        if (date != null && !date.trim().isEmpty()) {
+            tradeHistoryService.syncAllCoinPricesForDate(date.trim());
+            return ResponseEntity.ok(Map.of("message", date + " 전체 코인 시세 동기화 완료", "success", true));
+        }
         tradeHistoryService.syncAllCoinPricesFromUpbit();
         return ResponseEntity.ok(Map.of("message", "전체 코인 시세 동기화 완료", "success", true));
     }

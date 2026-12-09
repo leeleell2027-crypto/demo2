@@ -1276,7 +1276,7 @@ const BtcTableView = ({
                                         <div style={{ fontWeight: 800, color: 'var(--primary)', fontSize: '1rem', marginBottom: '4px' }}>{coin}</div>
                                         <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '6px' }}>{formatCurrency(price)} KRW</div>
                                         <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)' }}>
-                                            {qty >= 1 ? formatCurrency(qty) : qty.toFixed(8)} 개
+                                            {new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 4 }).format(qty)} 개
                                         </div>
                                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>
                                             {(calcResult.amount / 1_0000_0000).toFixed(0)}억 투자
@@ -1310,7 +1310,7 @@ const BtcTableView = ({
                                             {evalPrice > 0 ? `${formatCurrency(evalPrice)} KRW` : '—'}
                                         </div>
                                         <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '6px' }}>
-                                            {qty >= 1 ? formatCurrency(qty) : qty.toFixed(8)} 개
+                                            {new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 4 }).format(qty)} 개
                                         </div>
                                         {evalV != null ? (
                                             <>
