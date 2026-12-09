@@ -927,7 +927,7 @@ const ChartView = ({ data, chartDate, chartMetric, setChartMetric, formatCurrenc
     );
 };
 
-const SUPPORTED_MARKET_COINS = ['BTC', 'ETH', 'XRP', 'SOL', 'ADA', 'XLM', 'WLD', 'HYPER', 'ETC'];
+const SUPPORTED_MARKET_COINS = ['BTC', 'ETH', 'XRP', 'SOL', 'ADA', 'XLM', 'WLD', 'HYPE', 'ETC'];
 
 const BtcTableView = ({
     data,

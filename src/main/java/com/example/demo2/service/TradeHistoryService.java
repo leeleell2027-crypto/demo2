@@ -76,7 +76,7 @@ public class TradeHistoryService {
     }
 
     public static final List<String> SUPPORTED_COINS = List.of(
-            "BTC", "ETH", "XRP", "SOL", "ADA", "XLM", "WLD", "HYPER", "ETC");
+            "BTC", "ETH", "XRP", "SOL", "ADA", "XLM", "WLD", "HYPE", "ETC");
 
     public List<Map<String, Object>> getBtcMarketHistory() {
         return getBtcMarketHistory("BTC");
