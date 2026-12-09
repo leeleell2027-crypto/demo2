@@ -34,7 +34,7 @@ public interface TradeHistoryMapper {
             @Param("side") String side,
             @Param("includeBtc") Boolean includeBtc);
 
-    List<java.util.Map<String, Object>> getBtcMarketHistory(@Param("coin") String coin);
+    List<java.util.Map<String, Object>> getBtcMarketHistory(@Param("coin") String coin, @Param("date") String date);
 
     void upsertBtcPrice(@Param("coin") String coin, @Param("date") String date, @Param("price") String price);
 

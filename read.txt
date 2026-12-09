@@ -30,3 +30,16 @@ npm run dev
    - URL: http://localhost:3000/trade-summary (또는 /trade-history/summary)
    - 분할 체결(블록구매) 건을 1회 주문 또는 시간 범위 단위로 자동 합산하여 총 매수/매도 금액(예: 100만원)과 수량, 가중평균 단가 확인
    - 각 합산 행 클릭 시 분할 체결 블록 상세 아코디언 펼침 지원
+
+
+
+
+앞으로 코드 구조나 파일 간 관계를 질문하시면 생성된 graphify-out/graph.json을 기반으로 바로 추적·설명할 수 있습니다.
+코드 수정 후 그래프를 최신화하려면 /graphify --update 또는 터미널에서 python -m graphify update .를 실행하면 됩니다.
+
+
+Graphify
+Ponytail
+OmniRoute
+
+

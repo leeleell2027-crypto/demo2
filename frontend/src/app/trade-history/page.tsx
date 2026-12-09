@@ -133,9 +133,8 @@ export default function TradeHistoryPage() {
         }
     };
 
-    const fetchBtcHistories = async (targetCoin = selectedBtcCoin) => {
+    const fetchBtcHistories = async () => {
         try {
-            // 전체 코인 한번에 조회 (피벗 테이블용)
             const res = await fetch(`/api/trade-history/btc-market?coin=ALL`);
             if (res.ok) {
                 const data = await res.json();
@@ -150,9 +149,9 @@ export default function TradeHistoryPage() {
         if (viewMode === 'chart') {
             fetchStats();
         } else if (viewMode === 'btc') {
-            fetchBtcHistories(selectedBtcCoin);
+            fetchBtcHistories();
         }
-    }, [viewMode, chartDate, chartMetric, selectedBtcCoin]);
+    }, [viewMode, chartDate, chartMetric]);
 
     const formatCurrency = (value: number) => {
         return new Intl.NumberFormat('ko-KR', { style: 'decimal' }).format(Math.floor(value));
@@ -1017,7 +1016,19 @@ const BtcTableView = ({
     };
 
     const handleSyncAll = async () => {
-        if (!confirm('9개 코인 전체 시세를 일괄 동기화하시겠습니까?\n(10~20초 소요)')) return;
+        const targetDate = searchDate.trim();
+        if (targetDate) {
+            if (!confirm(`${targetDate} 날짜의 9개 코인 시세를 동기화하시겠습니까?`)) return;
+            setSyncingAll(true);
+            try {
+                const res = await fetch(`/api/trade-history/btc-market/sync-all?date=${encodeURIComponent(targetDate)}`, { method: 'POST' });
+                if (res.ok) { alert(`✅ ${targetDate} 전체 코인(9종) 동기화 완료!`); onRefresh(); }
+                else alert('동기화 실패');
+            } catch (e) { alert('오류가 발생했습니다.'); }
+            finally { setSyncingAll(false); }
+            return;
+        }
+        if (!confirm('등록된 모든 날짜의 9개 코인 시세를 일괄 동기화하시겠습니까?\n(10~20초 소요)')) return;
         setSyncingAll(true);
         try {
             const res = await fetch('/api/trade-history/btc-market/sync-all', { method: 'POST' });
@@ -1107,13 +1118,22 @@ const BtcTableView = ({
                 </div>
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                     <input
-                        type="text"
-                        placeholder="날짜 검색 (예: 2023-06)"
+                        type="date"
                         value={searchDate}
                         onChange={e => setSearchDate(e.target.value)}
                         className="input-control"
-                        style={{ padding: '7px 12px', fontSize: '0.83rem', width: '180px' }}
+                        style={{ padding: '7px 12px', fontSize: '0.83rem', width: '165px' }}
+                        title="클릭하여 날짜 선택"
                     />
+                    {searchDate && (
+                        <button
+                            onClick={() => setSearchDate('')}
+                            className="btn btn-secondary"
+                            style={{ fontSize: '0.8rem', padding: '7px 10px' }}
+                        >
+                            전체
+                        </button>
+                    )}
                     <button
                         onClick={handleSyncAll}
                         disabled={syncing || syncingAll}
@@ -1279,7 +1299,7 @@ const BtcTableView = ({
                             </div>
                             <div style={{ display: 'flex', gap: '12px' }}>
                                 {[{ coin: calcCoin1, evalPrice: calcResult.evalP1, evalV: calcResult.evalV1, qty: calcResult.qty1, ratio: calcResult.ratio1 },
-                                  { coin: calcCoin2, evalPrice: calcResult.evalP2, evalV: calcResult.evalV2, qty: calcResult.qty2, ratio: calcResult.ratio2 }].map(({ coin, evalPrice, evalV, qty, ratio }) => (
+                                { coin: calcCoin2, evalPrice: calcResult.evalP2, evalV: calcResult.evalV2, qty: calcResult.qty2, ratio: calcResult.ratio2 }].map(({ coin, evalPrice, evalV, qty, ratio }) => (
                                     <div key={coin} style={{
                                         flex: 1, borderRadius: '8px', padding: '12px', textAlign: 'center',
                                         background: evalV != null ? (evalV >= calcResult.amount ? 'rgba(16,185,129,0.07)' : 'rgba(239,68,68,0.07)') : 'rgba(0,0,0,0.03)',
@@ -1354,7 +1374,7 @@ const BtcTableView = ({
                         {filteredDates.length === 0 ? (
                             <tr>
                                 <td colSpan={SUPPORTED_MARKET_COINS.length + 1} style={{ padding: '50px', textAlign: 'center', color: 'var(--text-muted)' }}>
-                                    등록된 시세 데이터가 없습니다. 상단의 <b>[전체 코인 일괄 동기화]</b> 버튼을 눌러 Upbit 시세를 가져오세요.
+                                    등록된 시세 데이터가 없습니다. 상단의 <b>[날짜 직접 등록]</b>으로 시세를 가져오세요.
                                 </td>
                             </tr>
                         ) : (

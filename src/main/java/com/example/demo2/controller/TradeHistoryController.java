@@ -44,8 +44,9 @@ public class TradeHistoryController {
 
     @GetMapping("/btc-market")
     public ResponseEntity<List<Map<String, Object>>> getBtcMarketHistory(
-            @RequestParam(required = false, defaultValue = "BTC") String coin) {
-        return ResponseEntity.ok(tradeHistoryService.getBtcMarketHistory(coin));
+            @RequestParam(required = false, defaultValue = "BTC") String coin,
+            @RequestParam(required = false) String date) {
+        return ResponseEntity.ok(tradeHistoryService.getBtcMarketHistory(coin, date));
     }
 
     @PutMapping("/btc-market/{id}")

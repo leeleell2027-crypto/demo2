@@ -215,6 +215,9 @@
             <if test="coin != null and coin != '' and coin != 'ALL'">
                 AND coin = #{coin}
             </if>
+            <if test="date != null and date != ''">
+                AND ordered_at LIKE CONCAT(#{date}, '%')
+            </if>
         </where>
         ORDER BY ordered_at DESC, coin ASC
     </select>

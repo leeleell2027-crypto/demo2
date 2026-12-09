@@ -83,10 +83,15 @@ public class TradeHistoryService {
     }
 
     public List<Map<String, Object>> getBtcMarketHistory(String coin) {
+        return getBtcMarketHistory(coin, null);
+    }
+
+    public List<Map<String, Object>> getBtcMarketHistory(String coin, String date) {
         if (coin == null || coin.trim().isEmpty()) {
             coin = "BTC";
         }
-        return tradeHistoryMapper.getBtcMarketHistory(coin.toUpperCase().trim());
+        String cleanDate = (date != null && !date.trim().isEmpty()) ? date.trim() : null;
+        return tradeHistoryMapper.getBtcMarketHistory(coin.toUpperCase().trim(), cleanDate);
     }
 
     public void updateBtcPrice(Long id, String price) {
